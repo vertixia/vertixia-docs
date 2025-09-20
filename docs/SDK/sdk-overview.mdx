@@ -1,0 +1,174 @@
+---
+title: Vertixia AI OS SDK Overview
+sidebar_label: Overview
+description: Python SDK for building and extending Vertixia AI OS components
+---
+
+import ZoomableImage from '/src/theme/ZoomableImage.js';
+
+# Vertixia AI OS SDK Overview
+
+The Vertixia AI OS SDK is a comprehensive Python framework for building, testing, and distributing AI components in the Vertixia AI OS ecosystem. It provides a configuration-driven approach to creating modular, reusable AI services that integrate seamlessly with the Vertixia AI OS platform and marketplace.
+
+## Key Features
+
+### 🏗️ Configuration-Driven Development
+- **YAML/JSON Configuration**: Define components with structured configuration files
+- **Environment Variables**: Seamless integration with deployment environments
+- **Parameter Validation**: Built-in validation and type checking
+- **Dependency Management**: Automatic handling of component dependencies
+
+### 🔧 Modular Architecture
+- **Multiple Component Types**: Service, Agent, Tool, Workflow, Reasoning, Automation, Intelligence
+- **Base Classes**: Extensible foundation with common functionality
+- **Auto-Discovery**: Automatic component registration and detection
+- **Plugin System**: Hot-swappable components for dynamic behavior
+
+### 🚀 Marketplace Integration
+- **Component Publishing**: Easy publishing to AI-OS marketplace
+- **Discovery & Installation**: Search and install community components
+- **Update Management**: Automatic update notifications and management
+- **Quality Assurance**: Verified components with ratings and reviews
+
+### 🛠️ Development Tools
+- **CLI Interface**: Complete command-line toolkit for development
+- **Template Generation**: Quick component scaffolding
+- **Testing Framework**: Built-in testing and validation
+- **Documentation**: Auto-generated documentation and examples
+
+## Component Types
+
+| Type | Description | Use Cases |
+|------|-------------|-----------|
+| **Service** | Base component type for general functionality | APIs, utilities, data processing |
+| **Agent** | Goal-oriented autonomous components | Task automation, decision making |
+| **Tool** | Reusable functionality with I/O validation | Data transformation, external APIs |
+| **Workflow** | Multi-step process orchestration | Complex pipelines, business processes |
+| **Reasoning** | Iterative reasoning and decision making | Analysis, problem solving, ITRS |
+| **Automation** | Scheduled and triggered operations | Monitoring, batch processing |
+| **Intelligence** | AI/ML model integration | Inference, training, evaluation |
+
+## Architecture
+
+```mermaid
+graph TB
+    A[AI-OS SDK] --> B[Base Classes]
+    A --> C[Configuration System]
+    A --> D[Discovery System]
+    A --> E[Marketplace Integration]
+    A --> F[Development CLI]
+    
+    B --> B1[AIServiceComponent]
+    B --> B2[AIAgentComponent]
+    B --> B3[AIToolComponent]
+    B --> B4[AIWorkflowTemplate]
+    
+    C --> C1[YAML/JSON Config]
+    C --> C2[Validation]
+    C --> C3[Environment Variables]
+    
+    D --> D1[Auto-Discovery]
+    D --> D2[Component Registry]
+    D --> D3[File System Scanning]
+    
+    E --> E1[Search & Install]
+    E --> E2[Publish & Share]
+    E --> E3[Update Management]
+    
+    F --> F1[Component Creation]
+    F --> F2[Testing & Validation]
+    F --> F3[Packaging & Distribution]
+```
+
+## Quick Start
+
+### Installation
+
+```bash
+# Install AI-OS SDK
+pip install ai-os-sdk
+
+# Or use uv for faster installation
+uv add ai-os-sdk
+```
+
+### Create Your First Component
+
+```bash
+# Create a new reasoning component
+ai-os component create --name my-reasoning --type reasoning --author "Your Name"
+
+# Validate the configuration
+ai-os component validate my-reasoning/my-reasoning.yaml
+
+# Test the component
+ai-os component test my-reasoning/my-reasoning.yaml --input "What is the best approach?"
+
+# Register with local registry
+ai-os registry register my-reasoning/my-reasoning.yaml
+```
+
+### Use Components in Python
+
+```python
+from ai_os_sdk import create_component, discover_components
+
+# Discover components in your project
+discover_components(['./components'])
+
+# Create and use a component
+reasoning_component = create_component('my-reasoning')
+result = reasoning_component.execute("Analyze this complex problem")
+print(result)
+```
+
+### Marketplace Operations
+
+```bash
+# Search marketplace for components
+ai-os marketplace search reasoning --verified
+
+# Install a component from marketplace
+ai-os marketplace install itrs-reasoning
+
+# Publish your component
+ai-os marketplace publish my-reasoning --api-key YOUR_API_KEY --public
+```
+
+## Benefits
+
+### For Developers
+- **Rapid Development**: Template-based component creation
+- **Best Practices**: Built-in patterns and validation
+- **Easy Testing**: Integrated testing framework
+- **Community**: Access to marketplace ecosystem
+
+### For Organizations
+- **Modular Architecture**: Reusable, maintainable components
+- **Quality Control**: Validation and testing built-in
+- **Scalability**: Component-based architecture scales easily
+- **Integration**: Seamless AI-OS and Langflow integration
+
+### For AI-OS Ecosystem
+- **Extensibility**: Easy addition of new capabilities
+- **Community Growth**: Marketplace enables sharing
+- **Quality Assurance**: Verification and rating system
+- **Innovation**: Accelerated development through reuse
+
+## Next Steps
+
+1. **[Quick Start Guide](./sdk-quickstart)** - Get up and running in minutes
+2. **[Component Development](./sdk-component-development)** - Learn to build components
+3. **[Configuration Guide](./sdk-configuration)** - Master configuration files
+4. **[CLI Reference](./sdk-cli-reference)** - Complete CLI documentation
+5. **[Marketplace Guide](./sdk-marketplace)** - Publish and share components
+6. **[Examples](./sdk-examples)** - Real-world component examples
+
+## Community & Support
+
+- **Documentation**: Comprehensive guides and API reference
+- **Examples**: Real-world component implementations
+- **Community**: Share and discover components in the marketplace
+- **Support**: Active community and development team
+
+The AI-OS SDK empowers developers to build the next generation of AI applications through modular, reusable components. Start building today!

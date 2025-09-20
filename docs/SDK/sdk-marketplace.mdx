@@ -1,0 +1,481 @@
+---
+title: Marketplace Guide
+sidebar_label: Marketplace
+description: Guide to publishing and using components from the AI-OS marketplace
+---
+
+import ZoomableImage from '/src/theme/ZoomableImage.js';
+
+# AI-OS Marketplace Guide
+
+The AI-OS Marketplace is a community-driven platform where developers can share, discover, and use AI components. This guide covers how to publish your components, discover existing ones, and best practices for marketplace participation.
+
+## Overview
+
+The marketplace enables:
+- **Component Discovery**: Find components built by the community
+- **Easy Installation**: One-command installation with dependency resolution
+- **Quality Assurance**: Verified components with ratings and reviews
+- **Update Management**: Automatic notifications and updates
+- **Revenue Sharing**: Monetization options for component authors
+
+## Getting Started
+
+### 1. Create Marketplace Account
+
+Visit the AI-OS Marketplace and create an account:
+
+```bash
+# Generate API key from marketplace dashboard
+# Then configure it locally
+export AI_OS_MARKETPLACE_API_KEY="your-api-key"
+
+# Or store in config file
+echo "marketplace:" >> ~/.ai-os-sdk/config.yaml
+echo "  api_key: your-api-key" >> ~/.ai-os-sdk/config.yaml
+```
+
+### 2. Verify Marketplace Access
+
+```bash
+# Test marketplace connection
+ai-os marketplace stats
+
+# Search for existing components
+ai-os marketplace search --verified --limit 5
+```
+
+## Publishing Components
+
+### Step 1: Prepare Your Component
+
+Before publishing, ensure your component is ready:
+
+```bash
+# Validate configuration
+ai-os component validate my-component.yaml --strict
+
+# Test functionality
+ai-os component test my-component.yaml --input '{"test": "data"}'
+
+# Register locally first
+ai-os registry register my-component.yaml
+```
+
+### Step 2: Create Documentation
+
+Create comprehensive documentation for your component:
+
+**`README.md`:**
+```markdown
+# My Amazing Component
+
+Brief description of what your component does.
+
+## Features
+- Feature 1
+- Feature 2
+- Feature 3
+
+## Configuration
+
+```yaml
+type: tool
+metadata:
+  name: my-component
+  description: "Component description"
+
+parameters:
+  - name: input_data
+    type: string
+    description: "Input description"
+    required: true
+```
+
+## Usage
+
+```python
+from ai_os_sdk import create_component
+
+component = create_component('my-component')
+result = component.execute("example input")
+```
+
+## Examples
+
+### Basic Usage
+[Include code examples]
+
+### Advanced Usage
+[Include advanced examples]
+
+## License
+MIT License
+```
+
+### Step 3: Create Usage Examples
+
+**`examples.json`:**
+```json
+{
+  "examples": [
+    {
+      "name": "Basic Text Processing",
+      "description": "Process simple text input",
+      "input": {
+        "text": "Hello, world!",
+        "options": {
+          "lowercase": true,
+          "remove_punctuation": false
+        }
+      },
+      "expected_output": {
+        "processed_text": "hello, world!",
+        "word_count": 2,
+        "processing_time": 0.001
+      }
+    },
+    {
+      "name": "Batch Processing",
+      "description": "Process multiple texts at once",
+      "input": {
+        "texts": ["First text", "Second text", "Third text"],
+        "options": {
+          "batch_size": 10
+        }
+      },
+      "expected_output": {
+        "processed_texts": ["first text", "second text", "third text"],
+        "total_processed": 3,
+        "batch_count": 1
+      }
+    }
+  ]
+}
+```
+
+### Step 4: Publish to Marketplace
+
+```bash
+# Publish private component
+ai-os marketplace publish my-component \
+  --api-key YOUR_API_KEY \
+  --docs ./README.md \
+  --examples ./examples.json
+
+# Publish public component
+ai-os marketplace publish my-component \
+  --api-key YOUR_API_KEY \
+  --public \
+  --docs ./README.md \
+  --examples ./examples.json
+```
+
+### Step 5: Update Component
+
+When you make changes:
+
+```bash
+# Update version in configuration
+# Then publish update
+ai-os marketplace publish my-component \
+  --api-key YOUR_API_KEY \
+  --docs ./README.md
+```
+
+## Discovering Components
+
+### Search Marketplace
+
+```bash
+# Search all components
+ai-os marketplace search
+
+# Search by type
+ai-os marketplace search --type reasoning
+
+# Search with query
+ai-os marketplace search "text processing"
+
+# Advanced search
+ai-os marketplace search \
+  --type agent \
+  --tags email automation \
+  --author "AI-OS Team" \
+  --verified \
+  --limit 20
+```
+
+### Browse by Category
+
+```bash
+# Popular components
+ai-os marketplace search --verified --limit 10
+
+# Recent additions
+ai-os marketplace search --sort-by created_at --limit 10
+
+# Highest rated
+ai-os marketplace search --sort-by rating --limit 10
+```
+
+## Installing Components
+
+### Basic Installation
+
+```bash
+# Install component
+ai-os marketplace install itrs-reasoning
+
+# Install to specific directory
+ai-os marketplace install email-processor --path ./components
+
+# Install without dependencies (if you already have them)
+ai-os marketplace install text-analyzer --no-deps
+```
+
+### Advanced Installation
+
+```bash
+# Install and configure automatically
+ai-os marketplace install data-workflow
+
+# Install without auto-configuration
+ai-os marketplace install complex-agent --no-config
+
+# Verify installation
+ai-os registry list --type reasoning
+```
+
+### Using Installed Components
+
+```python
+from ai_os_sdk import create_component
+
+# Create component instance
+reasoning_engine = create_component('itrs-reasoning')
+
+# Configure if needed
+reasoning_engine.set_parameter('max_iterations', 15)
+reasoning_engine.set_parameter('quality_threshold', 0.9)
+
+# Use component
+result = reasoning_engine.execute(
+    "What are the key factors for successful AI product development?"
+)
+
+print(f"Analysis: {result['final_response']}")
+print(f"Quality Score: {result['quality_score']}")
+```
+
+## Component Management
+
+### Update Components
+
+```bash
+# Check for updates
+ai-os marketplace sync
+
+# Update specific component
+ai-os marketplace update my-component
+
+# Update to specific version
+ai-os marketplace update my-component --version 2.1.0
+
+# Auto-update all components
+ai-os marketplace sync --force
+```
+
+### Monitor Component Performance
+
+```python
+from ai_os_sdk import get_registry
+
+registry = get_registry()
+
+# Get component stats
+component_info = registry.get_component('my-component')
+if component_info:
+    stats = component_info.get_usage_stats()
+    print(f"Usage count: {stats['total_usage']}")
+    print(f"Success rate: {stats['success_rate']}%")
+```
+
+## Best Practices
+
+### For Component Authors
+
+#### 1. Clear Documentation
+- Write comprehensive README files
+- Include code examples for common use cases
+- Document configuration options thoroughly
+- Provide troubleshooting guide
+
+#### 2. Quality Assurance
+- Test components thoroughly before publishing
+- Use semantic versioning
+- Include unit tests
+- Handle errors gracefully
+
+#### 3. User Experience
+- Provide sensible defaults
+- Clear error messages
+- Consistent API design
+- Performance optimization
+
+#### 4. Community Engagement
+- Respond to user feedback
+- Regular updates and bug fixes
+- Participate in community discussions
+- Help other developers
+
+### For Component Users
+
+#### 1. Evaluation
+- Read documentation thoroughly
+- Check component ratings and reviews
+- Test with your use case
+- Verify compatibility
+
+#### 2. Security
+- Review component source if available
+- Use verified components when possible
+- Keep components updated
+- Monitor for security advisories
+
+#### 3. Integration
+- Follow component documentation
+- Use proper error handling
+- Monitor component performance
+- Provide feedback to authors
+
+## Marketplace Features
+
+### Component Verification
+
+Verified components have been reviewed for:
+- Code quality and security
+- Documentation completeness
+- Test coverage
+- API design consistency
+
+```bash
+# Search only verified components
+ai-os marketplace search --verified
+```
+
+### Ratings and Reviews
+
+Users can rate and review components:
+- 1-5 star rating system
+- Written reviews and feedback
+- Usage statistics
+- Performance metrics
+
+### Collections
+
+Curated collections of related components:
+- "AI Reasoning Tools"
+- "Data Processing Pipeline"
+- "Customer Service Automation"
+- "Content Generation"
+
+### Analytics
+
+Component authors get analytics:
+- Download statistics
+- Usage patterns
+- Performance metrics
+- User feedback
+
+## Monetization
+
+### Free Components
+- Open source components
+- Community contributions
+- Basic support
+
+### Premium Components
+- Advanced features
+- Priority support
+- Commercial licensing
+- Revenue sharing with AI-OS
+
+### Enterprise Components
+- Custom development
+- Dedicated support
+- SLA guarantees
+- On-premise deployment
+
+## Marketplace API
+
+For advanced integrations, use the marketplace API:
+
+```python
+from ai_os_sdk.marketplace import AIStoreService
+
+# Initialize marketplace service
+store = AIStoreService()
+
+# Search programmatically
+results = await store.search_ai_components(
+    query="reasoning",
+    component_type="reasoning",
+    verified_only=True,
+    limit=10
+)
+
+# Get component details
+component = await store.get_ai_component("itrs-reasoning-id")
+print(f"Component: {component.name}")
+print(f"Downloads: {component.downloads}")
+print(f"Rating: {component.rating}")
+
+# Install programmatically
+await store.install_ai_component(
+    "itrs-reasoning-id",
+    installation_path="./components"
+)
+```
+
+## Community Guidelines
+
+### Code of Conduct
+- Be respectful and inclusive
+- Provide constructive feedback
+- Help others learn and grow
+- Follow licensing requirements
+
+### Quality Standards
+- Clear, well-documented code
+- Comprehensive testing
+- Semantic versioning
+- Responsive maintenance
+
+### Security Guidelines
+- No malicious code
+- Secure defaults
+- Input validation
+- Privacy protection
+
+## Support and Resources
+
+### Getting Help
+- **Documentation**: Comprehensive guides and examples
+- **Community Forum**: Ask questions and share knowledge
+- **Discord/Slack**: Real-time community support
+- **GitHub Issues**: Report bugs and request features
+
+### Contributing Back
+- Share your components
+- Improve existing components
+- Write documentation
+- Help other developers
+
+### Staying Updated
+- Follow marketplace announcements
+- Subscribe to component updates
+- Join community events
+- Participate in beta testing
+
+The AI-OS Marketplace thrives on community participation. Whether you're publishing your first component or using existing ones, you're contributing to a growing ecosystem of AI tools and capabilities.

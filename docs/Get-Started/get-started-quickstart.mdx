@@ -1,0 +1,530 @@
+---
+title: Quickstart Guide
+slug: /get-started-quickstart
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Build your first autonomous AI workflow with Vertixia AI OS in minutes. This guide walks you through creating an intelligent email processing agent that demonstrates the power of multi-agent orchestration and proactive automation.
+
+## Prerequisites
+
+- [Install and start Vertixia AI OS](/get-started-installation)
+- Access to an LLM API (OpenAI, Anthropic, or local Ollama)
+- Basic familiarity with AI workflows (helpful but not required)
+
+:::tip What You'll Learn
+By the end of this quickstart, you'll have:
+- Created your first autonomous AI workflow
+- Configured multi-agent orchestration
+- Set up proactive automation triggers
+- Learned how to extend Vertixia with custom components
+:::
+
+## Step 1: Launch Vertixia AI OS
+
+First, start your Vertixia AI OS instance:
+
+<Tabs>
+<TabItem value="desktop" label="Desktop Application" default>
+
+1. Launch **Vertixia AI OS** from your Applications folder
+2. The system will automatically start all core services
+3. Your browser will open to `http://localhost:7860`
+4. Complete the initial setup wizard if this is your first launch
+
+</TabItem>
+<TabItem value="python" label="Python Package">
+
+```bash
+# Activate your virtual environment
+source vertixia-env/bin/activate
+
+# Start Vertixia AI OS
+vertixia run
+
+# Open your browser to http://localhost:7860
+```
+
+</TabItem>
+<TabItem value="docker" label="Docker">
+
+```bash
+# Start with Docker Compose
+docker-compose up -d
+
+# Or run directly
+docker run -p 7860:7860 -p 8080:8080 vertixia/ai-os:latest
+
+# Access at http://localhost:7860
+```
+
+</TabItem>
+</Tabs>
+
+## Step 2: Create Your First Autonomous Workflow
+
+We'll build an intelligent email processing agent that demonstrates Vertixia's core capabilities:
+
+### Create a New Project
+
+1. In Vertixia AI OS, click **New Project**
+2. Select **Multi-Agent Workflow** template
+3. Name your project: `Smart Email Assistant`
+
+![Create New Project](/img/workspace-basic-prompting.png)
+
+### Configure the Multi-Agent System
+
+The template includes three core agents working together:
+
+- **PlannerAgent**: Analyzes incoming requests and creates execution plans
+- **ExecutorAgent**: Performs tasks using available tools and services
+- **ReflectorAgent**: Reviews results and provides insights
+
+1. **Configure PlannerAgent**:
+   - Set the model provider (OpenAI, Anthropic, or Ollama)
+   - Add your API key or configure local models
+   - Enable **Context Awareness** for better planning
+
+2. **Set up ExecutorAgent**:
+   - Connect to email services (Gmail, Outlook)
+   - Add file management capabilities
+   - Enable web search for research tasks
+
+3. **Configure ReflectorAgent**:
+   - Enable **Learning Mode** to improve over time
+   - Set up **Knowledge Base** integration
+   - Configure result analysis parameters
+
+## Step 3: Add Intelligence and Tools
+
+### Connect Email Services
+
+1. Click **Add Service** → **Email** → **Gmail**
+2. Follow the OAuth setup to connect your Gmail account
+3. Configure permissions for reading and sending emails
+
+### Add Smart Processing Tools
+
+1. **Text Analysis**: Drag the **Text Analyzer** component
+2. **Sentiment Detection**: Add **Emotion AI** component  
+3. **Priority Classification**: Include **Priority Classifier**
+
+### Set Up Automation Triggers
+
+1. Click **Automation** tab
+2. Create trigger: **New Email Received**
+3. Set conditions: **High Priority** OR **Contains Keywords**
+4. Configure actions: **Auto-categorize**, **Draft Response**, **Schedule Follow-up**
+
+## Step 4: Test Your Intelligent Workflow
+
+### Test Multi-Agent Coordination
+
+1. Click **Playground** to open the testing environment
+2. Send a test message: `"Process my unread emails and prioritize urgent items"`
+
+Watch as your agents work together:
+- **PlannerAgent** breaks down the task into steps
+- **ExecutorAgent** connects to Gmail and processes emails
+- **ReflectorAgent** analyzes results and provides a summary
+
+### Test Proactive Automation
+
+1. Send yourself an email with subject: `URGENT: Project Deadline`
+2. Watch Vertixia automatically:
+   - Detect the high priority
+   - Categorize the email
+   - Draft an acknowledgment response
+   - Create a calendar reminder
+
+![Multi-Agent Workflow](/img/workspace-basic-prompting.png)
+
+## Step 5: Extend with Custom Components
+
+### Create a Custom Tool
+
+Use the Vertixia AI OS SDK to create specialized components:
+
+```python
+from ai_os_sdk import AIToolComponent
+
+class MeetingScheduler(AIToolComponent):
+    """Intelligent meeting scheduling with conflict detection"""
+    
+    def __init__(self):
+        super().__init__(
+            name="meeting-scheduler",
+            description="Schedules meetings with automatic conflict resolution"
+        )
+    
+    def execute(self, participants, duration, preferences):
+        # Your custom scheduling logic
+        return self.schedule_optimal_time(participants, duration, preferences)
+```
+
+### Add to Your Workflow
+
+1. Save your component in the `components/` directory
+2. Vertixia will auto-discover it on restart
+3. Drag your new **Meeting Scheduler** into your workflow
+4. Connect it to email processing for automatic meeting setup
+
+## Step 6: Deploy Your Intelligent System
+
+### Local Development
+
+```bash
+# Save your workflow configuration
+vertixia project export smart-email-assistant
+
+# Run in development mode with hot reload
+vertixia dev --project smart-email-assistant
+```
+
+### Production Deployment
+
+```bash
+# Build production container
+vertixia build --project smart-email-assistant
+
+# Deploy to cloud
+vertixia deploy --target aws --project smart-email-assistant
+```
+
+:::tip Learning and Adaptation
+Your Vertixia AI OS system learns from every interaction:
+- **Pattern Recognition**: Identifies recurring tasks and optimizes workflows
+- **User Preferences**: Adapts to your working style and priorities  
+- **Performance Optimization**: Improves response times and accuracy
+- **Proactive Suggestions**: Recommends new automations based on usage patterns
+:::
+
+## Integrate with External Applications
+
+Vertixia AI OS provides a comprehensive API for integrating your intelligent workflows with external applications, enabling you to trigger autonomous agents programmatically.
+
+### API Access and Authentication
+
+1. In your workflow, click **Share** → **API Access**
+2. Generate an API key for secure access
+3. Copy the provided integration code
+
+Vertixia AI OS runs on `http://localhost:7860` by default, with the API available at `/api/v1/`.
+
+### Execute Multi-Agent Workflows via API
+
+<Tabs>
+<TabItem value="Python" label="Python" default>
+
+```python
+import requests
+from typing import Dict, Any
+
+class VertixiaClient:
+    def __init__(self, base_url: str = "http://localhost:7860", api_key: str = None):
+        self.base_url = base_url
+        self.headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}" if api_key else ""
+        }
+    
+    def execute_workflow(self, workflow_id: str, input_data: Dict[str, Any]) -> Dict:
+        """Execute an autonomous workflow"""
+        url = f"{self.base_url}/api/v1/workflows/{workflow_id}/execute"
+        
+        payload = {
+            "input": input_data,
+            "mode": "autonomous",  # Let agents work independently
+            "context": {
+                "user_preferences": {},
+                "session_id": "unique_session"
+            }
+        }
+        
+        response = requests.post(url, json=payload, headers=self.headers)
+        response.raise_for_status()
+        return response.json()
+    
+    def trigger_automation(self, automation_id: str, trigger_data: Dict) -> Dict:
+        """Trigger proactive automation"""
+        url = f"{self.base_url}/api/v1/automations/{automation_id}/trigger"
+        
+        response = requests.post(url, json=trigger_data, headers=self.headers)
+        return response.json()
+
+# Example usage
+client = VertixiaClient(api_key="your_api_key")
+
+# Execute email processing workflow
+result = client.execute_workflow(
+    workflow_id="smart-email-assistant",
+    input_data={
+        "action": "process_inbox",
+        "filters": {"unread": True, "priority": "high"},
+        "auto_respond": True
+    }
+)
+
+print(f"Processed {result['emails_processed']} emails")
+print(f"Actions taken: {result['actions']}")
+```
+
+</TabItem>
+<TabItem value="JavaScript" label="JavaScript">
+
+```js
+class VertixiaClient {
+    constructor(baseUrl = 'http://localhost:7860', apiKey = null) {
+        this.baseUrl = baseUrl;
+        this.headers = {
+            'Content-Type': 'application/json',
+            'Authorization': apiKey ? `Bearer ${apiKey}` : ''
+        };
+    }
+    
+    async executeWorkflow(workflowId, inputData) {
+        const url = `${this.baseUrl}/api/v1/workflows/${workflowId}/execute`;
+        
+        const payload = {
+            input: inputData,
+            mode: 'autonomous',
+            context: {
+                user_preferences: {},
+                session_id: `session_${Date.now()}`
+            }
+        };
+        
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: this.headers,
+            body: JSON.stringify(payload)
+        });
+        
+        return await response.json();
+    }
+    
+    async monitorAgents() {
+        const url = `${this.baseUrl}/api/v1/agents/status`;
+        const response = await fetch(url, { headers: this.headers });
+        return await response.json();
+    }
+}
+
+// Example usage
+const client = new VertixiaClient('http://localhost:7860', 'your_api_key');
+
+// Execute intelligent email processing
+client.executeWorkflow('smart-email-assistant', {
+    action: 'analyze_sentiment',
+    source: 'gmail',
+    auto_categorize: true
+}).then(result => {
+    console.log('Email analysis complete:', result);
+}).catch(error => {
+    console.error('Workflow error:', error);
+});
+```
+
+</TabItem>
+<TabItem value="curl" label="curl">
+
+```bash
+# Execute autonomous workflow
+curl -X POST "http://localhost:7860/api/v1/workflows/smart-email-assistant/execute" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "input": {
+      "action": "process_inbox",
+      "filters": {"priority": "high"},
+      "auto_respond": true
+    },
+    "mode": "autonomous",
+    "context": {
+      "session_id": "user_123"
+    }
+  }'
+
+# Trigger proactive automation
+curl -X POST "http://localhost:7860/api/v1/automations/email-monitor/trigger" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "trigger_type": "schedule",
+    "conditions": {
+      "keywords": ["urgent", "deadline"],
+      "sender_domains": ["company.com"]
+    }
+  }'
+
+# Monitor agent activity
+curl -X GET "http://localhost:7860/api/v1/agents/status" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</TabItem>
+</Tabs>
+
+### Example Response
+
+When you execute a workflow, Vertixia AI OS provides detailed information about the autonomous agent execution:
+
+<details>
+<summary>Example Workflow Response</summary>
+
+```json
+{
+  "workflow_id": "smart-email-assistant",
+  "execution_id": "exec_abc123",
+  "status": "completed",
+  "execution_time": "2.3s",
+  "agents_involved": ["PlannerAgent", "ExecutorAgent", "ReflectorAgent"],
+  "results": {
+    "emails_processed": 15,
+    "high_priority_detected": 3,
+    "auto_responses_sent": 2,
+    "calendar_events_created": 1,
+    "sentiment_analysis": {
+      "positive": 8,
+      "neutral": 5,
+      "negative": 2
+    }
+  },
+  "agent_steps": [
+    {
+      "agent": "PlannerAgent",
+      "action": "analyze_request",
+      "duration": "0.5s",
+      "output": "Plan created: 3 steps identified"
+    },
+    {
+      "agent": "ExecutorAgent", 
+      "action": "connect_gmail",
+      "duration": "0.8s",
+      "output": "Connected to Gmail, 15 unread emails found"
+    },
+    {
+      "agent": "ExecutorAgent",
+      "action": "process_emails",
+      "duration": "1.2s", 
+      "output": "Emails categorized and prioritized"
+    },
+    {
+      "agent": "ReflectorAgent",
+      "action": "analyze_results",
+      "duration": "0.3s",
+      "output": "Performance analysis completed, suggestions generated"
+    }
+  ],
+  "learning_insights": {
+    "patterns_identified": 2,
+    "automation_suggestions": [
+      "Create auto-filter for sender 'notifications@company.com'",
+      "Schedule follow-up reminders for project-related emails"
+    ]
+  },
+  "next_actions": {
+    "scheduled_automations": 1,
+    "suggested_workflows": ["meeting-scheduler", "task-tracker"]
+  }
+}
+```
+
+</details>
+
+### Advanced Agent Monitoring
+
+Monitor your autonomous agents in real-time and extract insights for continuous improvement:
+
+```python
+import asyncio
+from vertixia_client import VertixiaClient
+
+async def monitor_intelligent_system():
+    client = VertixiaClient(api_key="your_api_key")
+    
+    # Monitor multi-agent workflow execution
+    while True:
+        status = await client.get_agent_status()
+        
+        for agent in status['active_agents']:
+            print(f"Agent: {agent['name']}")
+            print(f"Current Task: {agent['current_task']}")
+            print(f"Performance: {agent['performance_metrics']}")
+            print(f"Learning Progress: {agent['learning_insights']}")
+            print("---")
+        
+        # Check for proactive automation triggers
+        automations = await client.get_automation_status()
+        for automation in automations['active']:
+            print(f"Automation: {automation['name']} - Status: {automation['status']}")
+        
+        # Monitor knowledge base updates
+        knowledge_updates = await client.get_knowledge_updates()
+        if knowledge_updates['new_patterns']:
+            print("New patterns learned:", knowledge_updates['new_patterns'])
+        
+        await asyncio.sleep(30)  # Check every 30 seconds
+
+# Run the monitoring system
+asyncio.run(monitor_intelligent_system())
+```
+
+### Dynamic Configuration Overrides
+
+Customize agent behavior for specific executions using configuration overrides:
+
+```json
+{
+  "workflow_id": "smart-email-assistant",
+  "input": {
+    "action": "process_inbox"
+  },
+  "overrides": {
+    "PlannerAgent": {
+      "reasoning_depth": "comprehensive",
+      "context_window": 5000
+    },
+    "ExecutorAgent": {
+      "parallel_processing": true,
+      "auto_learning": true
+    },
+    "ReflectorAgent": {
+      "analysis_detail": "high",
+      "generate_suggestions": true
+    }
+  },
+  "automation_settings": {
+    "proactive_mode": true,
+    "learning_enabled": true,
+    "pattern_detection": "advanced"
+  }
+}
+```
+
+## What's Next?
+
+Congratulations! You've built your first autonomous AI workflow with Vertixia AI OS. Your intelligent system is now ready to:
+
+- **Learn and Adapt**: Continuously improve from every interaction
+- **Anticipate Needs**: Proactively suggest and execute automations
+- **Scale Intelligently**: Handle increasing complexity through multi-agent coordination
+
+### Explore Advanced Features
+
+- **[Build Custom Components](/SDK/sdk-overview)** - Create specialized AI components using the Vertixia SDK
+- **[Advanced Workflows](/concepts-flows)** - Design complex multi-step autonomous processes
+- **[Agent Development](/agents)** - Build sophisticated reasoning and decision-making agents
+- **[Deploy to Production](/deployment-overview)** - Scale your intelligent system for enterprise use
+
+### Join the Vertixia Community
+
+- **[Community Forum](https://community.vertixia.ai)** - Share workflows and get help
+- **[Component Marketplace](/SDK/sdk-marketplace)** - Discover and publish AI components
+- **[Discord Server](https://discord.gg/vertixia)** - Real-time community support
+- **[GitHub Repository](https://github.com/vertixia-ai/vertixia-ai-os)** - Contribute to the platform
+
+Welcome to the future of intelligent computing with Vertixia AI OS! 🚀

@@ -1,0 +1,391 @@
+---
+title: Install Vertixia AI OS
+slug: /get-started-installation
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Vertixia AI OS can be installed in multiple ways to suit your needs and environment:
+
+* [**Desktop Application (Recommended)**](#install-vertixia-ai-os-desktop): Download and install the standalone desktop application for the simplest setup experience. This option includes dependency management, auto-updates, and an integrated development environment.
+
+* [**Docker Deployment**](#install-with-docker): Deploy Vertixia AI OS using Docker for production environments, easy scaling, and isolation.
+
+* [**Python Package**](#install-from-python-package): Install the Vertixia AI OS Python package for development, customization, and integration with existing Python environments.
+
+* [**Development Setup**](#development-installation): Set up a complete development environment for contributing to Vertixia AI OS or building custom extensions.
+
+## Install Vertixia AI OS Desktop
+
+The desktop application provides the most user-friendly experience with built-in dependency management, automatic updates, and an integrated development environment for building AI workflows.
+
+<Tabs>
+<TabItem value="macos" label="macOS" default>
+
+**System Requirements:**
+- macOS 13 (Ventura) or later
+- Apple Silicon (M1/M2) or Intel processor
+- 8 GB RAM (16 GB recommended)
+- 2 GB available disk space
+
+**Installation Steps:**
+
+1. Visit [vertixia.ai/download](https://vertixia.ai/download)
+2. Click **Download for macOS**
+3. Once downloaded, open the `.dmg` file
+4. Drag **Vertixia AI OS** to your **Applications** folder
+5. Launch Vertixia AI OS from your Applications folder
+6. Complete the initial setup wizard
+7. Start building your first AI workflow with the [Quickstart Guide](/get-started-quickstart)
+
+**First Launch:**
+- Vertixia AI OS will automatically configure your environment
+- The system will download and install required AI models
+- Initial setup takes 5-10 minutes depending on your internet connection
+
+</TabItem>
+<TabItem value="windows" label="Windows">
+
+**System Requirements:**
+- Windows 10 (version 1809) or Windows 11
+- x64 processor
+- 8 GB RAM (16 GB recommended)
+- 2 GB available disk space
+- Microsoft Visual C++ Redistributable (automatically installed)
+
+**Installation Steps:**
+
+1. Visit [vertixia.ai/download](https://vertixia.ai/download)
+2. Click **Download for Windows**
+3. Run the downloaded `.msi` installer
+4. Follow the installation wizard:
+   - Accept the license agreement
+   - Choose installation directory (default recommended)
+   - Select additional components (AI models, samples)
+5. Click **Install** and wait for completion
+6. Launch **Vertixia AI OS** from the Start menu
+7. Complete the initial setup wizard
+8. Start building your first AI workflow with the [Quickstart Guide](/get-started-quickstart)
+
+:::important Windows Security
+If Windows Defender SmartScreen appears, click **More info** and then **Run anyway**. Vertixia AI OS is digitally signed but may not be recognized initially.
+:::
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+**System Requirements:**
+- Ubuntu 20.04+ / Debian 11+ / CentOS 8+ / Fedora 35+
+- x64 processor
+- 8 GB RAM (16 GB recommended)
+- 2 GB available disk space
+
+**Installation Steps:**
+
+1. Download the AppImage:
+   ```bash
+   wget https://releases.vertixia.ai/latest/vertixia-ai-os-linux.AppImage
+   ```
+
+2. Make it executable:
+   ```bash
+   chmod +x vertixia-ai-os-linux.AppImage
+   ```
+
+3. Run Vertixia AI OS:
+   ```bash
+   ./vertixia-ai-os-linux.AppImage
+   ```
+
+**Alternative: Install via Package Manager**
+
+For **Ubuntu/Debian**:
+```bash
+# Add Vertixia repository
+curl -fsSL https://packages.vertixia.ai/gpg | sudo gpg --dearmor -o /usr/share/keyrings/vertixia-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/vertixia-archive-keyring.gpg] https://packages.vertixia.ai/apt stable main" | sudo tee /etc/apt/sources.list.d/vertixia.list
+
+# Install Vertixia AI OS
+sudo apt update
+sudo apt install vertixia-ai-os
+```
+
+For **Fedora/CentOS**:
+```bash
+# Add Vertixia repository
+sudo dnf config-manager --add-repo https://packages.vertixia.ai/rpm/vertixia.repo
+
+# Install Vertixia AI OS
+sudo dnf install vertixia-ai-os
+```
+
+</TabItem>
+</Tabs>
+
+## Install with Docker
+
+Docker deployment is ideal for production environments, cloud deployments, and when you need isolation or easy scaling.
+
+### Quick Start with Docker
+
+```bash
+# Pull and run the latest Vertixia AI OS image
+docker run -d \
+  --name vertixia-ai-os \
+  -p 7860:7860 \
+  -p 8080:8080 \
+  -v vertixia-data:/app/data \
+  vertixia/ai-os:latest
+```
+
+### Docker Compose (Recommended)
+
+Create a `docker-compose.yml` file:
+
+```yaml
+version: '3.8'
+services:
+  vertixia-ai-os:
+    image: vertixia/ai-os:latest
+    container_name: vertixia-ai-os
+    ports:
+      - "7860:7860"  # Web interface
+      - "8080:8080"  # API server
+    volumes:
+      - vertixia-data:/app/data
+      - vertixia-models:/app/models
+      - ./configs:/app/configs
+    environment:
+      - VERTIXIA_ENV=production
+      - VERTIXIA_AUTO_SAVE=true
+      - VERTIXIA_LOG_LEVEL=info
+    restart: unless-stopped
+
+  vertixia-database:
+    image: postgres:15
+    container_name: vertixia-postgres
+    environment:
+      - POSTGRES_DB=vertixia
+      - POSTGRES_USER=vertixia
+      - POSTGRES_PASSWORD=your_secure_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  vertixia-data:
+  vertixia-models:
+  postgres-data:
+```
+
+Run with Docker Compose:
+```bash
+docker-compose up -d
+```
+
+Access Vertixia AI OS at `http://localhost:7860`
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `VERTIXIA_ENV` | Environment mode (development/production) | `development` |
+| `VERTIXIA_AUTO_SAVE` | Enable automatic workflow saving | `true` |
+| `VERTIXIA_LOG_LEVEL` | Logging level (debug/info/warn/error) | `info` |
+| `VERTIXIA_MAX_WORKERS` | Maximum worker threads | `4` |
+| `VERTIXIA_ENABLE_TELEMETRY` | Enable telemetry data collection | `false` |
+
+## Install from Python Package
+
+Installing from the Python package gives you the most control and is ideal for development, custom integrations, and advanced configurations.
+
+### Prerequisites
+
+- **Python**: 3.10 to 3.12 (3.11 recommended)
+- **System Requirements**: 
+  - 4 GB RAM minimum (8 GB recommended)
+  - 1 GB available disk space
+- **Package Manager**: [uv](https://docs.astral.sh/uv/) (recommended) or pip
+
+### Installation Steps
+
+1. **Create a virtual environment:**
+
+<Tabs>
+<TabItem value="uv" label="Using uv (Recommended)" default>
+
+```bash
+# Create and activate virtual environment
+uv venv vertixia-env
+source vertixia-env/bin/activate  # On Windows: vertixia-env\Scripts\activate
+
+# Install Vertixia AI OS
+uv pip install vertixia-ai-os
+
+# Install with all optional dependencies
+uv pip install "vertixia-ai-os[all]"
+```
+
+</TabItem>
+<TabItem value="pip" label="Using pip">
+
+```bash
+# Create virtual environment
+python -m venv vertixia-env
+source vertixia-env/bin/activate  # On Windows: vertixia-env\Scripts\activate
+
+# Upgrade pip
+pip install --upgrade pip
+
+# Install Vertixia AI OS
+pip install vertixia-ai-os
+
+# Install with all optional dependencies
+pip install "vertixia-ai-os[all]"
+```
+
+</TabItem>
+</Tabs>
+
+2. **Start Vertixia AI OS:**
+
+```bash
+# Start the server
+vertixia run
+
+# Or with custom configuration
+vertixia run --host 0.0.0.0 --port 7860 --config ./my-config.yaml
+```
+
+3. **Access the interface:**
+   - Open your browser to `http://localhost:7860`
+   - The initial setup wizard will guide you through configuration
+
+### Optional Dependencies
+
+Vertixia AI OS supports optional dependency groups for specific functionality:
+
+```bash
+# Install specific groups
+uv pip install "vertixia-ai-os[ai-models]"     # Additional AI models
+uv pip install "vertixia-ai-os[databases]"     # Database connectors
+uv pip install "vertixia-ai-os[cloud]"         # Cloud service integrations
+uv pip install "vertixia-ai-os[dev]"           # Development tools
+
+# Install everything
+uv pip install "vertixia-ai-os[all]"
+```
+
+## Development Installation
+
+Set up a complete development environment for contributing to Vertixia AI OS or building advanced customizations.
+
+### Clone and Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/vertixia-ai/vertixia-ai-os.git
+cd vertixia-ai-os
+
+# Create development environment
+uv venv dev-env
+source dev-env/bin/activate
+
+# Install in development mode
+uv pip install -e ".[dev,test,docs]"
+
+# Install pre-commit hooks
+pre-commit install
+```
+
+### Development Commands
+
+```bash
+# Start development server with hot reload
+vertixia dev
+
+# Run tests
+pytest tests/
+
+# Run linting and formatting
+ruff check .
+ruff format .
+
+# Build documentation
+mkdocs serve
+
+# Build distribution packages
+python -m build
+```
+
+### Development Environment Variables
+
+Create a `.env` file in your project root:
+
+```bash
+VERTIXIA_ENV=development
+VERTIXIA_DEBUG=true
+VERTIXIA_AUTO_RELOAD=true
+VERTIXIA_LOG_LEVEL=debug
+VERTIXIA_ENABLE_TELEMETRY=false
+```
+
+## Verification and Next Steps
+
+### Verify Installation
+
+After installation, verify that Vertixia AI OS is working correctly:
+
+1. **Check version:**
+   ```bash
+   vertixia --version
+   ```
+
+2. **Test web interface:**
+   - Navigate to `http://localhost:7860`
+   - You should see the Vertixia AI OS welcome screen
+
+3. **Check API endpoint:**
+   ```bash
+   curl http://localhost:7860/api/health
+   ```
+
+### Initial Configuration
+
+1. **Complete Setup Wizard**: Follow the on-screen setup wizard to configure:
+   - AI model preferences
+   - Default workflow templates
+   - Integration settings
+   - User preferences
+
+2. **Import Sample Workflows**: Vertixia AI OS includes sample workflows to get you started:
+   - Email automation workflows
+   - Data processing pipelines
+   - Multi-agent task orchestration
+   - Customer service automation
+
+### Troubleshooting
+
+**Common Issues:**
+
+- **Port already in use**: Change the port with `--port 8080`
+- **Permission errors on Linux**: Ensure your user has permission to access the installation directory
+- **Module import errors**: Make sure you're in the correct virtual environment
+- **Performance issues**: Increase available RAM or reduce concurrent workers
+
+**Get Help:**
+- Check the [Troubleshooting Guide](/troubleshoot)
+- Visit our [Community Forum](https://community.vertixia.ai)
+- Join our [Discord Server](https://discord.gg/vertixia)
+
+## Next Steps
+
+Now that Vertixia AI OS is installed:
+
+1. **[Complete the Quickstart](/get-started-quickstart)** - Build your first AI workflow in minutes
+2. **[Explore the SDK](/SDK/sdk-overview)** - Learn to create custom components
+3. **[Browse Templates](/concepts-flows)** - Start with pre-built workflow templates
+4. **[Join the Community](/contributing-community)** - Connect with other Vertixia users
+
+Welcome to the future of intelligent computing! 🚀

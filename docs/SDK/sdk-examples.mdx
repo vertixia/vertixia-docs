@@ -1,0 +1,1056 @@
+---
+title: Examples & Use Cases
+sidebar_label: Examples
+description: Real-world examples and use cases for AI-OS SDK components
+---
+
+import ZoomableImage from '/src/theme/ZoomableImage.js';
+import DownloadableJsonFile from '/src/theme/DownloadableJsonFile.js';
+
+# AI-OS SDK Examples
+
+This page provides comprehensive examples demonstrating how to build different types of components using the AI-OS SDK. Each example includes complete code, configuration, and usage instructions.
+
+## 1. Email Processing Agent
+
+A complete agent that processes emails, extracts key information, and generates responses.
+
+### Configuration (`email-agent.yaml`)
+
+```yaml
+type: agent
+version: "1.0.0"
+metadata:
+  name: email-processing-agent
+  display_name: Email Processing Agent
+  description: Processes emails, extracts information, and generates responses
+  author: AI-OS Team
+  version: "1.0.0"
+  license: MIT
+  category: communication
+  tags: [agent, email, nlp, automation]
+  icon: 📧
+
+# Agent-specific configuration
+goal: "Process emails efficiently and generate appropriate responses"
+role: "Email Assistant"
+backstory: "I am an AI assistant specialized in email processing and response generation"
+delegation: true
+verbose: false
+tools: ["email-extractor", "sentiment-analyzer", "response-generator"]
+
+execution_mode: async
+langflow_compatible: true
+ai_os_version: ">=0.1.0"
+
+parameters:
+  - name: email_content
+    type: string
+    description: Raw email content to process
+    required: true
+  - name: priority_level
+    type: string
+    description: Priority level (high, medium, low)
+    required: false
+    default: "medium"
+  - name: generate_response
+    type: boolean
+    description: Whether to generate a response
+    required: false
+    default: true
+
+dependencies:
+  - name: nltk
+    version: ">=3.8"
+    optional: false
+  - name: email-validator
+    version: ">=2.0"
+    optional: false
+```
+
+### Implementation (`email_agent.py`)
+
+```python
+"""
+Email Processing Agent - AI-OS Agent Component
+
+Processes emails, extracts key information, and generates responses.
+"""
+
+import re
+import json
+from typing import Any, Dict, List, Optional, Union
+from datetime import datetime
+from email.parser import Parser
+from ai_os_sdk.base.agent import AIAgentComponent
+
+class EmailProcessingAgent(AIAgentComponent):
+    """
+    Email processing agent that analyzes emails and generates responses
+    """
+    
+    def _setup_agent(self):
+        """Agent-specific setup"""
+        self.logger.info("Setting up Email Processing Agent")
+        
+        # Initialize email parser
+        self.email_parser = Parser()
+        
+        # Email patterns for extraction
+        self.email_pattern = re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b')
+        self.phone_pattern = re.compile(r'\b\d{3}[-.]?\d{3}[-.]?\d{4}\b')
+        self.url_pattern = re.compile(r'http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+')
+        
+        # Sentiment keywords
+        self.urgent_keywords = {'urgent', 'asap', 'immediately', 'emergency', 'critical'}
+        self.positive_keywords = {'thank', 'great', 'excellent', 'pleased', 'happy'}
+        self.negative_keywords = {'problem', 'issue', 'error', 'complaint', 'dissatisfied'}
+    
+    def _plan_task(self, task: Union[str, Dict[str, Any]], **kwargs) -> List[Dict[str, Any]]:
+        """Plan email processing task"""
+        
+        if isinstance(task, dict):
+            email_content = task.get('email_content', '')
+            priority_level = task.get('priority_level', 'medium')
+            generate_response = task.get('generate_response', True)
+        else:
+            email_content = str(task)
+            priority_level = kwargs.get('priority_level', 'medium')
+            generate_response = kwargs.get('generate_response', True)
+        
+        # Create processing plan
+        plan = [
+            {
+                "step": "parse_email",
+                "action": "parse_email_structure",
+                "inputs": {"content": email_content}
+            },
+            {
+                "step": "extract_information",
+                "action": "extract_key_information",
+                "inputs": {"content": email_content}
+            },
+            {
+                "step": "analyze_sentiment",
+                "action": "analyze_email_sentiment",
+                "inputs": {"content": email_content}
+            },
+            {
+                "step": "determine_priority",
+                "action": "assess_priority",
+                "inputs": {"content": email_content, "default_priority": priority_level}
+            }
+        ]
+        
+        # Add response generation if requested
+        if generate_response:
+            plan.append({
+                "step": "generate_response",
+                "action": "create_email_response",
+                "inputs": {"generate": generate_response}
+            })
+        
+        return plan
+    
+    def _execute_step(self, step: Dict[str, Any], **kwargs) -> Any:
+        """Execute a single step of email processing"""
+        
+        action = step["action"]
+        inputs = step["inputs"]
+        
+        if action == "parse_email_structure":
+            return self._parse_email_structure(inputs["content"])
+        elif action == "extract_key_information":
+            return self._extract_key_information(inputs["content"])
+        elif action == "analyze_email_sentiment":
+            return self._analyze_sentiment(inputs["content"])
+        elif action == "assess_priority":
+            return self._assess_priority(inputs["content"], inputs["default_priority"])
+        elif action == "create_email_response":
+            return self._generate_response(inputs.get("generate", True))
+        else:
+            raise ValueError(f"Unknown action: {action}")
+    
+    def _parse_email_structure(self, content: str) -> Dict[str, Any]:
+        """Parse email structure and extract headers"""
+        
+        try:
+            # Try to parse as email message
+            msg = self.email_parser.parsestr(content)
+            
+            return {
+                "subject": msg.get("Subject", ""),
+                "from": msg.get("From", ""),
+                "to": msg.get("To", ""),
+                "date": msg.get("Date", ""),
+                "body": msg.get_payload() if hasattr(msg, 'get_payload') else content,
+                "headers_found": True
+            }
+        except Exception:
+            # Fallback to treating as plain text
+            return {
+                "subject": "",
+                "from": "",
+                "to": "",
+                "date": "",
+                "body": content,
+                "headers_found": False
+            }
+    
+    def _extract_key_information(self, content: str) -> Dict[str, Any]:
+        """Extract key information from email content"""
+        
+        # Extract emails, phones, URLs
+        emails = self.email_pattern.findall(content)
+        phones = self.phone_pattern.findall(content)
+        urls = self.url_pattern.findall(content)
+        
+        # Extract key phrases (simple approach)
+        content_lower = content.lower()
+        key_phrases = []
+        
+        # Look for question indicators
+        if '?' in content:
+            key_phrases.append("contains_questions")
+        
+        # Look for action items
+        action_words = ['please', 'can you', 'could you', 'would you', 'need you to']
+        if any(word in content_lower for word in action_words):
+            key_phrases.append("action_required")
+        
+        # Extract dates (simple pattern)
+        date_pattern = re.compile(r'\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b')
+        dates = date_pattern.findall(content)
+        
+        return {
+            "extracted_emails": emails,
+            "extracted_phones": phones,
+            "extracted_urls": urls,
+            "extracted_dates": dates,
+            "key_phrases": key_phrases,
+            "word_count": len(content.split()),
+            "character_count": len(content)
+        }
+    
+    def _analyze_sentiment(self, content: str) -> Dict[str, Any]:
+        """Analyze email sentiment and tone"""
+        
+        content_lower = content.lower()
+        words = content_lower.split()
+        
+        # Count sentiment indicators
+        urgent_count = sum(1 for word in words if word in self.urgent_keywords)
+        positive_count = sum(1 for word in words if word in self.positive_keywords)
+        negative_count = sum(1 for word in words if word in self.negative_keywords)
+        
+        # Determine overall sentiment
+        if urgent_count > 0:
+            tone = "urgent"
+        elif positive_count > negative_count:
+            tone = "positive"
+        elif negative_count > positive_count:
+            tone = "negative"
+        else:
+            tone = "neutral"
+        
+        # Calculate sentiment score
+        total_sentiment_words = urgent_count + positive_count + negative_count
+        if total_sentiment_words > 0:
+            sentiment_score = (positive_count - negative_count) / total_sentiment_words
+        else:
+            sentiment_score = 0.0
+        
+        return {
+            "tone": tone,
+            "sentiment_score": sentiment_score,
+            "urgent_indicators": urgent_count,
+            "positive_indicators": positive_count,
+            "negative_indicators": negative_count,
+            "confidence": min(1.0, total_sentiment_words / max(1, len(words) / 10))
+        }
+    
+    def _assess_priority(self, content: str, default_priority: str) -> Dict[str, Any]:
+        """Assess email priority based on content analysis"""
+        
+        content_lower = content.lower()
+        priority_score = 0
+        factors = []
+        
+        # Urgency indicators
+        if any(word in content_lower for word in self.urgent_keywords):
+            priority_score += 3
+            factors.append("urgent_keywords")
+        
+        # Length factor (very short or very long emails might be important)
+        word_count = len(content.split())
+        if word_count < 10:
+            priority_score += 1
+            factors.append("very_short")
+        elif word_count > 500:
+            priority_score += 1
+            factors.append("very_long")
+        
+        # Question marks (requests for information)
+        if content.count('?') > 2:
+            priority_score += 1
+            factors.append("multiple_questions")
+        
+        # All caps (might indicate urgency)
+        caps_ratio = sum(1 for c in content if c.isupper()) / max(1, len(content))
+        if caps_ratio > 0.1:
+            priority_score += 1
+            factors.append("excessive_caps")
+        
+        # Determine final priority
+        if priority_score >= 4:
+            final_priority = "high"
+        elif priority_score >= 2:
+            final_priority = "medium"
+        else:
+            final_priority = "low"
+        
+        # Override with default if no strong indicators
+        if priority_score == 0:
+            final_priority = default_priority
+        
+        return {
+            "priority": final_priority,
+            "priority_score": priority_score,
+            "priority_factors": factors,
+            "confidence": min(1.0, priority_score / 5.0)
+        }
+    
+    def _generate_response(self, should_generate: bool) -> Dict[str, Any]:
+        """Generate email response based on analysis"""
+        
+        if not should_generate:
+            return {"response_generated": False}
+        
+        # Get previous step results
+        parsed_info = self.get_step_result("parse_email")
+        extracted_info = self.get_step_result("extract_information")
+        sentiment_info = self.get_step_result("analyze_sentiment")
+        priority_info = self.get_step_result("determine_priority")
+        
+        # Generate response based on analysis
+        response_template = self._select_response_template(
+            sentiment_info.get("tone", "neutral"),
+            priority_info.get("priority", "medium"),
+            extracted_info.get("key_phrases", [])
+        )
+        
+        response = self._fill_response_template(response_template, {
+            "subject": parsed_info.get("subject", ""),
+            "sender": parsed_info.get("from", ""),
+            "tone": sentiment_info.get("tone", "neutral"),
+            "priority": priority_info.get("priority", "medium")
+        })
+        
+        return {
+            "response_generated": True,
+            "suggested_response": response,
+            "response_tone": sentiment_info.get("tone", "neutral"),
+            "template_used": response_template["name"]
+        }
+    
+    def _select_response_template(self, tone: str, priority: str, key_phrases: List[str]) -> Dict[str, Any]:
+        """Select appropriate response template"""
+        
+        templates = {
+            "urgent_acknowledgment": {
+                "name": "urgent_acknowledgment",
+                "condition": priority == "high" or tone == "urgent",
+                "template": "Thank you for your urgent message. I have received your email and will address this matter immediately. You can expect a detailed response within the next hour."
+            },
+            "question_response": {
+                "name": "question_response", 
+                "condition": "contains_questions" in key_phrases,
+                "template": "Thank you for your email. I have received your questions and will provide detailed answers shortly. Please allow me some time to gather the necessary information."
+            },
+            "action_acknowledgment": {
+                "name": "action_acknowledgment",
+                "condition": "action_required" in key_phrases,
+                "template": "Thank you for your email. I understand that action is required on my part. I will review the details and take the necessary steps promptly."
+            },
+            "positive_response": {
+                "name": "positive_response",
+                "condition": tone == "positive",
+                "template": "Thank you for your positive message! I appreciate your feedback and will ensure to maintain this level of service."
+            },
+            "negative_response": {
+                "name": "negative_response",
+                "condition": tone == "negative",
+                "template": "Thank you for bringing this to my attention. I understand your concerns and will work to address them promptly. Your feedback is valuable to us."
+            },
+            "standard_acknowledgment": {
+                "name": "standard_acknowledgment",
+                "condition": True,  # Default fallback
+                "template": "Thank you for your email. I have received your message and will respond appropriately."
+            }
+        }
+        
+        # Find first matching template
+        for template_name, template_data in templates.items():
+            if template_data["condition"]:
+                return template_data
+        
+        # Fallback to standard
+        return templates["standard_acknowledgment"]
+    
+    def _fill_response_template(self, template: Dict[str, Any], context: Dict[str, Any]) -> str:
+        """Fill response template with context"""
+        
+        response = template["template"]
+        
+        # Add personalization based on context
+        if context.get("subject"):
+            response = f"Re: {context['subject']}\n\n{response}"
+        
+        # Add signature
+        response += "\n\nBest regards,\nAI Email Assistant"
+        
+        return response
+    
+    def get_step_result(self, step_name: str) -> Dict[str, Any]:
+        """Get result from a previous step (simplified implementation)"""
+        # In a real implementation, this would access stored step results
+        # For this example, we'll return empty dict
+        return {}
+    
+    def _health_check(self) -> Dict[str, Any]:
+        """Agent-specific health check"""
+        return {
+            "status": "ok",
+            "agent_type": "email_processing",
+            "tools_loaded": len(self.tools),
+            "email_parser_ready": hasattr(self, 'email_parser'),
+            "patterns_compiled": True
+        }
+
+# Export component
+__all__ = ["EmailProcessingAgent"]
+```
+
+### Usage Example
+
+```python
+from ai_os_sdk import create_component
+
+# Create the email agent
+email_agent = create_component('email-processing-agent')
+
+# Example email content
+email_content = """
+From: john.doe@example.com
+To: support@company.com
+Subject: URGENT: Website login issues
+
+Hi there,
+
+I'm having critical issues logging into the website. This is very urgent as I need to access my account for an important presentation tomorrow morning.
+
+Can you please help me resolve this ASAP? My phone number is 555-123-4567 if you need to reach me directly.
+
+Thanks,
+John Doe
+"""
+
+# Process the email
+result = await email_agent.execute_async({
+    'email_content': email_content,
+    'priority_level': 'medium',
+    'generate_response': True
+})
+
+print("Email Processing Results:")
+print(f"Priority: {result['priority']}")
+print(f"Sentiment: {result['tone']}")
+print(f"Response: {result['suggested_response']}")
+```
+
+## 2. Data Processing Workflow
+
+A workflow component that processes data through multiple stages with error handling and parallel execution.
+
+### Configuration (`data-workflow.yaml`)
+
+```yaml
+type: workflow
+version: "1.0.0"
+metadata:
+  name: data-processing-workflow
+  display_name: Data Processing Workflow
+  description: Multi-stage data processing pipeline with validation and transformation
+  author: AI-OS Team
+  version: "1.0.0"
+  license: MIT
+  category: data-processing
+  tags: [workflow, data, pipeline, etl]
+  icon: 🔄
+
+# Workflow-specific configuration
+parallel_execution: false
+max_workers: 4
+continue_on_error: false
+save_state: true
+
+execution_mode: async
+langflow_compatible: true
+ai_os_version: ">=0.1.0"
+
+parameters:
+  - name: input_data
+    type: object
+    description: Input data to process
+    required: true
+  - name: validation_rules
+    type: object
+    description: Data validation rules
+    required: false
+    default: {}
+  - name: transformation_config
+    type: object
+    description: Transformation configuration
+    required: false
+    default: {}
+  - name: output_format
+    type: string
+    description: Output format (json, csv, parquet)
+    required: false
+    default: "json"
+
+dependencies:
+  - name: pandas
+    version: ">=2.0"
+    optional: false
+  - name: pyarrow
+    version: ">=10.0"
+    optional: true
+```
+
+### Implementation (`data_workflow.py`)
+
+```python
+"""
+Data Processing Workflow - AI-OS Workflow Component
+
+Multi-stage data processing pipeline with validation and transformation.
+"""
+
+import json
+import pandas as pd
+from typing import Any, Dict, List, Optional, Union
+from datetime import datetime
+from ai_os_sdk.base.workflow import AIWorkflowTemplate
+
+class DataProcessingWorkflow(AIWorkflowTemplate):
+    """
+    Data processing workflow with validation, transformation, and output stages
+    """
+    
+    def _define_workflow(self):
+        """Define workflow steps"""
+        
+        self.add_step(
+            name="validate_input",
+            action=self._validate_data,
+            inputs={"validation_rules": {}},
+            retry_count=1
+        )
+        
+        self.add_step(
+            name="clean_data",
+            action=self._clean_data,
+            inputs={},
+            retry_count=2
+        )
+        
+        self.add_step(
+            name="transform_data", 
+            action=self._transform_data,
+            inputs={"transformation_config": {}},
+            retry_count=2
+        )
+        
+        self.add_step(
+            name="validate_output",
+            action=self._validate_output,
+            inputs={},
+            retry_count=1
+        )
+        
+        self.add_step(
+            name="format_output",
+            action=self._format_output,
+            inputs={"output_format": "json"},
+            retry_count=1
+        )
+    
+    def _setup_workflow(self):
+        """Workflow-specific setup"""
+        self.logger.info("Setting up Data Processing Workflow")
+        
+        # Initialize data storage
+        self.processed_data = None
+        self.validation_errors = []
+        self.transformation_log = []
+        
+        # Default validation rules
+        self.default_validation_rules = {
+            "required_columns": [],
+            "data_types": {},
+            "value_ranges": {},
+            "null_check": True,
+            "duplicate_check": True
+        }
+        
+        # Default transformations
+        self.default_transformations = {
+            "remove_duplicates": True,
+            "handle_nulls": "drop",
+            "normalize_strings": True,
+            "convert_types": True
+        }
+    
+    def _execute_step_action(self, action: str, inputs: Dict[str, Any]) -> Any:
+        """Execute workflow step action"""
+        
+        if hasattr(self, action.__name__ if callable(action) else action):
+            if callable(action):
+                return action(self.execution_context, **inputs)
+            else:
+                method = getattr(self, action)
+                return method(self.execution_context, **inputs)
+        else:
+            raise ValueError(f"Unknown workflow action: {action}")
+    
+    def _validate_data(self, context: Dict[str, Any], validation_rules: Dict[str, Any]) -> Dict[str, Any]:
+        """Validate input data"""
+        
+        input_data = context.get("input_data")
+        rules = {**self.default_validation_rules, **validation_rules}
+        
+        validation_result = {
+            "valid": True,
+            "errors": [],
+            "warnings": [],
+            "data_shape": None,
+            "data_types": {}
+        }
+        
+        try:
+            # Convert to DataFrame for analysis
+            if isinstance(input_data, dict):
+                df = pd.DataFrame([input_data])
+            elif isinstance(input_data, list):
+                df = pd.DataFrame(input_data)
+            elif isinstance(input_data, pd.DataFrame):
+                df = input_data
+            else:
+                # Try to convert string to dict/list
+                if isinstance(input_data, str):
+                    try:
+                        parsed_data = json.loads(input_data)
+                        df = pd.DataFrame(parsed_data if isinstance(parsed_data, list) else [parsed_data])
+                    except json.JSONDecodeError:
+                        validation_result["valid"] = False
+                        validation_result["errors"].append("Invalid JSON format")
+                        return validation_result
+                else:
+                    validation_result["valid"] = False
+                    validation_result["errors"].append(f"Unsupported data type: {type(input_data)}")
+                    return validation_result
+            
+            validation_result["data_shape"] = df.shape
+            validation_result["data_types"] = df.dtypes.to_dict()
+            
+            # Check required columns
+            if rules.get("required_columns"):
+                missing_columns = set(rules["required_columns"]) - set(df.columns)
+                if missing_columns:
+                    validation_result["valid"] = False
+                    validation_result["errors"].append(f"Missing required columns: {missing_columns}")
+            
+            # Check data types
+            if rules.get("data_types"):
+                for column, expected_type in rules["data_types"].items():
+                    if column in df.columns:
+                        if not df[column].dtype.name.startswith(expected_type):
+                            validation_result["warnings"].append(
+                                f"Column {column} type mismatch: expected {expected_type}, got {df[column].dtype}"
+                            )
+            
+            # Check for nulls
+            if rules.get("null_check", True):
+                null_counts = df.isnull().sum()
+                null_columns = null_counts[null_counts > 0].to_dict()
+                if null_columns:
+                    validation_result["warnings"].append(f"Null values found: {null_columns}")
+            
+            # Check for duplicates
+            if rules.get("duplicate_check", True):
+                duplicate_count = df.duplicated().sum()
+                if duplicate_count > 0:
+                    validation_result["warnings"].append(f"Found {duplicate_count} duplicate rows")
+            
+            # Store validated DataFrame
+            self.processed_data = df
+            
+        except Exception as e:
+            validation_result["valid"] = False
+            validation_result["errors"].append(f"Validation error: {str(e)}")
+        
+        return validation_result
+    
+    def _clean_data(self, context: Dict[str, Any]) -> Dict[str, Any]:
+        """Clean and prepare data"""
+        
+        if self.processed_data is None:
+            raise ValueError("No data to clean - validation step may have failed")
+        
+        df = self.processed_data.copy()
+        cleaning_log = []
+        
+        # Remove duplicates
+        initial_rows = len(df)
+        df = df.drop_duplicates()
+        removed_duplicates = initial_rows - len(df)
+        if removed_duplicates > 0:
+            cleaning_log.append(f"Removed {removed_duplicates} duplicate rows")
+        
+        # Handle missing values
+        null_counts_before = df.isnull().sum().sum()
+        
+        # Drop rows where all values are null
+        df = df.dropna(how='all')
+        
+        # For remaining nulls, use forward fill for numeric columns
+        numeric_columns = df.select_dtypes(include=['number']).columns
+        for col in numeric_columns:
+            if df[col].isnull().any():
+                df[col] = df[col].fillna(df[col].median())
+        
+        # For string columns, fill with 'Unknown'
+        string_columns = df.select_dtypes(include=['object']).columns
+        for col in string_columns:
+            if df[col].isnull().any():
+                df[col] = df[col].fillna('Unknown')
+        
+        null_counts_after = df.isnull().sum().sum()
+        nulls_handled = null_counts_before - null_counts_after
+        if nulls_handled > 0:
+            cleaning_log.append(f"Handled {nulls_handled} null values")
+        
+        # Normalize string columns
+        for col in string_columns:
+            if df[col].dtype == 'object':
+                df[col] = df[col].astype(str).str.strip().str.lower()
+        
+        cleaning_log.append("Normalized string columns")
+        
+        # Update processed data
+        self.processed_data = df
+        
+        return {
+            "rows_processed": len(df),
+            "columns_processed": len(df.columns),
+            "cleaning_actions": cleaning_log,
+            "final_shape": df.shape
+        }
+    
+    def _transform_data(self, context: Dict[str, Any], transformation_config: Dict[str, Any]) -> Dict[str, Any]:
+        """Transform data according to configuration"""
+        
+        if self.processed_data is None:
+            raise ValueError("No data to transform")
+        
+        df = self.processed_data.copy()
+        config = {**self.default_transformations, **transformation_config}
+        transformation_log = []
+        
+        # Apply custom transformations
+        if config.get("add_computed_columns"):
+            for column_name, formula in config["add_computed_columns"].items():
+                try:
+                    # Simple formula evaluation (in production, use a safe evaluator)
+                    if formula == "row_number":
+                        df[column_name] = range(1, len(df) + 1)
+                    elif formula == "timestamp":
+                        df[column_name] = datetime.now()
+                    else:
+                        # Attempt to evaluate as pandas expression
+                        df[column_name] = df.eval(formula)
+                    
+                    transformation_log.append(f"Added computed column: {column_name}")
+                except Exception as e:
+                    transformation_log.append(f"Failed to add column {column_name}: {str(e)}")
+        
+        # Apply aggregations if specified
+        if config.get("group_by"):
+            group_by_columns = config["group_by"]
+            agg_functions = config.get("aggregations", {"count": "size"})
+            
+            try:
+                df = df.groupby(group_by_columns).agg(agg_functions).reset_index()
+                transformation_log.append(f"Grouped by {group_by_columns} with aggregations {agg_functions}")
+            except Exception as e:
+                transformation_log.append(f"Grouping failed: {str(e)}")
+        
+        # Apply filtering if specified
+        if config.get("filters"):
+            initial_rows = len(df)
+            for filter_expr in config["filters"]:
+                try:
+                    df = df.query(filter_expr)
+                    transformation_log.append(f"Applied filter: {filter_expr}")
+                except Exception as e:
+                    transformation_log.append(f"Filter failed {filter_expr}: {str(e)}")
+            
+            filtered_rows = initial_rows - len(df)
+            if filtered_rows > 0:
+                transformation_log.append(f"Filtered out {filtered_rows} rows")
+        
+        # Sort if specified
+        if config.get("sort_by"):
+            sort_columns = config["sort_by"]
+            ascending = config.get("sort_ascending", True)
+            try:
+                df = df.sort_values(by=sort_columns, ascending=ascending)
+                transformation_log.append(f"Sorted by {sort_columns}")
+            except Exception as e:
+                transformation_log.append(f"Sorting failed: {str(e)}")
+        
+        # Update processed data
+        self.processed_data = df
+        self.transformation_log = transformation_log
+        
+        return {
+            "transformations_applied": len(transformation_log),
+            "transformation_log": transformation_log,
+            "final_shape": df.shape,
+            "columns": list(df.columns)
+        }
+    
+    def _validate_output(self, context: Dict[str, Any]) -> Dict[str, Any]:
+        """Validate processed output"""
+        
+        if self.processed_data is None:
+            return {"valid": False, "error": "No processed data available"}
+        
+        df = self.processed_data
+        
+        validation_result = {
+            "valid": True,
+            "final_row_count": len(df),
+            "final_column_count": len(df.columns),
+            "data_quality_score": 0.0,
+            "issues": []
+        }
+        
+        # Calculate data quality score
+        quality_factors = []
+        
+        # Check for remaining nulls
+        null_percentage = (df.isnull().sum().sum() / (len(df) * len(df.columns))) * 100
+        quality_factors.append(max(0, 100 - null_percentage))
+        
+        # Check for data consistency
+        if len(df) > 0:
+            quality_factors.append(100)  # Data exists
+        else:
+            validation_result["issues"].append("No data remaining after processing")
+            quality_factors.append(0)
+        
+        # Check column consistency
+        if len(df.columns) > 0:
+            quality_factors.append(100)  # Columns exist
+        else:
+            validation_result["issues"].append("No columns remaining")
+            quality_factors.append(0)
+        
+        # Calculate overall quality score
+        validation_result["data_quality_score"] = sum(quality_factors) / len(quality_factors)
+        
+        # Mark as invalid if quality is too low
+        if validation_result["data_quality_score"] < 50:
+            validation_result["valid"] = False
+        
+        return validation_result
+    
+    def _format_output(self, context: Dict[str, Any], output_format: str = "json") -> Dict[str, Any]:
+        """Format output data"""
+        
+        if self.processed_data is None:
+            raise ValueError("No data to format")
+        
+        df = self.processed_data
+        
+        try:
+            if output_format.lower() == "json":
+                output_data = df.to_dict('records')
+            elif output_format.lower() == "csv":
+                output_data = df.to_csv(index=False)
+            elif output_format.lower() == "parquet":
+                # In a real implementation, save to file and return path
+                output_data = f"parquet_file_path_{datetime.now().strftime('%Y%m%d_%H%M%S')}.parquet"
+            else:
+                # Default to JSON
+                output_data = df.to_dict('records')
+            
+            return {
+                "formatted_data": output_data,
+                "format": output_format,
+                "row_count": len(df),
+                "column_count": len(df.columns),
+                "processing_complete": True
+            }
+            
+        except Exception as e:
+            return {
+                "error": f"Formatting failed: {str(e)}",
+                "format": output_format,
+                "processing_complete": False
+            }
+
+# Export component
+__all__ = ["DataProcessingWorkflow"]
+```
+
+### Usage Example
+
+```python
+import asyncio
+from ai_os_sdk import create_component
+
+async def process_sales_data():
+    # Create workflow component
+    workflow = create_component('data-processing-workflow')
+    
+    # Sample sales data
+    sales_data = [
+        {"product": "laptop", "price": 999.99, "quantity": 2, "customer": "john doe"},
+        {"product": "mouse", "price": 29.99, "quantity": 1, "customer": "jane smith"},
+        {"product": "laptop", "price": 999.99, "quantity": 1, "customer": "bob wilson"},
+        {"product": "keyboard", "price": 79.99, "quantity": 1, "customer": ""},
+        {"product": "laptop", "price": 999.99, "quantity": 2, "customer": "john doe"},  # duplicate
+    ]
+    
+    # Configuration
+    config = {
+        "validation_rules": {
+            "required_columns": ["product", "price", "quantity"],
+            "data_types": {"price": "float", "quantity": "int"}
+        },
+        "transformation_config": {
+            "add_computed_columns": {
+                "total_amount": "price * quantity",
+                "order_id": "row_number"
+            },
+            "filters": ["price > 0", "quantity > 0"],
+            "sort_by": ["total_amount"],
+            "sort_ascending": False
+        },
+        "output_format": "json"
+    }
+    
+    # Execute workflow
+    result = await workflow.execute_async({
+        "input_data": sales_data,
+        **config
+    })
+    
+    print("Workflow Results:")
+    print(f"Processed {result['row_count']} rows")
+    print(f"Final data: {result['formatted_data'][:2]}...")  # Show first 2 records
+    
+    return result
+
+# Run the workflow
+if __name__ == "__main__":
+    asyncio.run(process_sales_data())
+```
+
+## 3. ITRS Reasoning Component Usage
+
+Here's how to use the ITRS (Iterative Transparent Reasoning System) component that comes with the SDK:
+
+### Basic Usage
+
+```python
+from ai_os_sdk.templates.itrs_reasoning import ITRSReasoningComponent
+
+# Create ITRS component with configuration
+itrs_config = {
+    "metadata": {
+        "name": "business-reasoning",
+        "description": "Business decision reasoning system"
+    },
+    "max_iterations": 8,
+    "quality_threshold": 0.9,
+    "time_limit": 180
+}
+
+reasoning_component = ITRSReasoningComponent(itrs_config)
+
+# Use for complex business decision
+business_question = """
+Our company is considering expanding into the European market. 
+We have $2M budget, 50 employees, and expertise in SaaS products.
+What factors should we consider and what would be the best approach?
+"""
+
+result = await reasoning_component.execute_async(business_question)
+
+print(f"Final Decision: {result['final_response']}")
+print(f"Reasoning Quality: {result['quality_score']}")
+print(f"Iterations Used: {result['iterations']}")
+print(f"Strategies Applied: {result['strategies_used']}")
+```
+
+### Advanced ITRS Usage with Custom Configuration
+
+```python
+# Advanced configuration
+advanced_config = {
+    "type": "reasoning",
+    "metadata": {
+        "name": "strategic-planner",
+        "description": "Strategic planning reasoning system"
+    },
+    "max_iterations": 15,
+    "quality_threshold": 0.95,
+    "time_limit": 300,
+    "convergence_threshold": 0.02,
+    "min_confidence": 0.8
+}
+
+strategic_reasoner = ITRSReasoningComponent(advanced_config)
+
+# Complex strategic question
+strategic_question = """
+Analyze the competitive landscape for AI-powered customer service tools.
+Consider market size, key players, technology trends, customer needs,
+and recommend a go-to-market strategy for a new entrant with innovative
+conversational AI technology.
+"""
+
+# Execute with session tracking
+session_id = await strategic_reasoner.start_reasoning_session(strategic_question)
+
+# Monitor progress
+for iteration in range(10):  # Max iterations
+    result = await strategic_reasoner.iterate_session(session_id)
+    
+    print(f"Iteration {result.get('iteration', 0)}: "
+          f"Quality {result.get('quality_score', 0):.3f} "
+          f"using {result.get('strategy_used', 'unknown')}")
+    
+    if result.get('session_completed', False):
+        break
+
+# Get final results
+final_session = strategic_reasoner.get_session_status(session_id)
+print(f"\\nFinal Analysis: {final_session['best_document']['content']}")
+```
+
+These examples demonstrate the power and flexibility of the AI-OS SDK for building sophisticated AI components. Each component type serves different use cases while maintaining consistency in configuration, testing, and deployment patterns.
