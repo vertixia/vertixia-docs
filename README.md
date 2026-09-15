@@ -1,41 +1,21 @@
-# Website
+# Vertixia Documentation
 
-This website is built using [Docusaurus 3](https://docusaurus.io/), a modern static website generator.
+> **Documentation refresh in progress.**
 
-### Installation
+This repository is becoming the public documentation hub for Vertixia, an enterprise Agentic OS for governed AI operations.
 
-```
-$ yarn install
-```
+## What the refreshed documentation will cover
 
-### Local Development
+- platform architecture and tenant-isolation model;
+- governed agent execution and human approval flows;
+- application, SDK, ingestion, and connector integration contracts;
+- deployment, observability, security, and release guidance.
 
-```
-$ yarn start
-```
+## Important note about existing content
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+Some existing pages predate the current Vertixia Platform. Treat them as historical reference only; they are not authoritative product, security, API, or deployment guidance.
 
-### Build
+## Availability
 
-```
-$ yarn build
-```
+The core Platform is privately developed. Public documentation and SDK contracts will be released incrementally as they stabilize. For integration questions, open a GitHub Issue without including credentials, customer data, or production logs.
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service, including `yarn serve`.
-
-### Deployment
-
-Using SSH:
-
-```
-$ USE_SSH=true yarn deploy
-```
-
-Not using SSH:
-
-```
-$ GIT_USER=<Your GitHub username> yarn deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
